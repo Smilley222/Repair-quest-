@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Five free clues on every job, from vague to nearly giving it away.
+- "I give up, just tell me" names the faulty part and costs one star.
+
 ## 0.2.0
 
 The app is now a game.

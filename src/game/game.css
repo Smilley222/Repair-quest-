@@ -89,6 +89,8 @@ code { font-family: "Ubuntu Mono", var(--mono); }
 .closeup::backdrop { background: rgb(11 31 66 / 0.72); }
 .closeup :focus-visible { outline-color: var(--mat); box-shadow: none; }
 .closeup .quiet-button { background: #e2ecfb; }
+.clues { display: grid; gap: var(--space-3); margin: 0; padding-inline-start: 1.5em; font-size: 1.125rem; }
+.clues li:last-child { font-weight: 600; }
 .closeup header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .closeup h2 { font-size: 1.5rem; }
 .closeup-body { display: grid; gap: var(--space-3); }
@@ -114,6 +116,8 @@ code { font-family: "Ubuntu Mono", var(--mono); }
 .part-facts dd { margin-bottom: var(--space-2); }
 .part-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--space-3); padding-bottom: 4px; }
 .diagnose { width: min(36rem, calc(100vw - 1rem)); }
+.diagnose[open] { display: grid; gap: var(--space-4); }
+.diagnose header { margin: 0; }
 .spin { animation: spin 0.18s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

@@ -143,3 +143,24 @@ test("a locked job sends the player back to the shop", async ({ page }) => {
   await page.goto("/#/job/final");
   await expect(page.getByRole("heading", { level: 1, name: "Repair Quest" })).toBeVisible();
 });
+
+test("clues are free, and giving up names the part for one star", async ({ page }) => {
+  await page.goto("/#/job/crumbs");
+  await button(page, "Get a clue").click();
+  const dialog = page.getByRole("dialog");
+  for (let n = 1; n <= 5; n++) {
+    await expect(dialog.getByRole("heading", { name: `Clue ${n} of 5` })).toBeVisible();
+    await expect(dialog.getByRole("listitem")).toHaveCount(n);
+    if (n < 5) await button(page, "Next clue").click();
+  }
+  await expect(button(page, "Next clue")).toBeHidden();
+  await check(page);
+  await button(page, "Keep looking").click();
+  await expect(page.getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
+  await check(page);
+  await button(page, "Clues 5/5").click();
+  await button(page, /I give up/).click();
+  await expect(page.getByText("It was the keyboard.")).toBeVisible();
+  await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByText("Shut it down before you touch it")).toBeVisible();
+});

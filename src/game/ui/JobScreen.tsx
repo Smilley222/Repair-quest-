@@ -36,12 +36,54 @@ function Coach({ state, place, go }: { state: JobState; place: Place; go: (place
           Show the command
         </button>
       )}
-      {step.where !== place && (
+      {step.where !== place && !(step.where === "terminal" && !step.command) && (
         <button type="button" className="text-button narrow-only" onClick={() => go(step.where)}>
           Go to the {step.where}
         </button>
       )}
     </div>
+  );
+}
+
+function GiveUp({ act }: { act: (action: Action) => void }) {
+  return (
+    <button type="button" className="game-button quiet-button give-up" onClick={() => act({ type: "give-up" })}>
+      I give up, just tell me (costs a star)
+    </button>
+  );
+}
+
+function Clues({ state, act, onClose }: { state: JobState; act: (action: Action) => void; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => dialog.current?.showModal(), []);
+  const { clues } = state.job;
+  return (
+    <dialog ref={dialog} className="closeup diagnose" aria-labelledby="clues-title" onClose={onClose}>
+      <header>
+        <h2 id="clues-title">
+          Clue {state.clues} of {clues.length}
+        </h2>
+        <button type="button" className="game-button quiet-button" onClick={() => dialog.current?.close()}>
+          Keep looking
+        </button>
+      </header>
+      <ol className="clues" aria-live="polite">
+        {clues.slice(0, state.clues).map((clue) => (
+          <li key={clue}>{clue}</li>
+        ))}
+      </ol>
+      {state.clues < clues.length && (
+        <button type="button" className="game-button" onClick={() => act({ type: "clue" })}>
+          Next clue
+        </button>
+      )}
+      <GiveUp
+        act={(action) => {
+          act(action);
+          dialog.current?.close();
+        }}
+      />
+    </dialog>
   );
 }
 
@@ -71,6 +113,12 @@ function Diagnose({ act, onClose }: { act: (action: Action) => void; onClose: ()
           </button>
         ))}
       </div>
+      <GiveUp
+        act={(action) => {
+          act(action);
+          dialog.current?.close();
+        }}
+      />
     </dialog>
   );
 }
@@ -106,6 +154,7 @@ function Result({ state, xp, isNew, again }: { state: JobState; xp: number; isNe
             </dl>
           </section>
         )}
+        {state.gaveUp && <p>You asked for the answer, which cost one star. Play again to earn it back.</p>}
         {state.mistakes.length > 0 && (
           <section aria-labelledby="mistakes">
             <h2 id="mistakes">For next time</h2>
@@ -145,6 +194,7 @@ function PlayJob({ job, again }: { job: Job; again: () => void }) {
   const [place, setPlace] = useState<Place>("terminal");
   const [closeUp, setCloseUp] = useState<PartId | null>(null);
   const [diagnosing, setDiagnosing] = useState(false);
+  const [readingClues, setReadingClues] = useState(false);
   const [quiet, setQuiet] = useState(isMuted);
   const { progress, gain } = useProgress();
   const [before] = useState(progress);
@@ -193,6 +243,18 @@ function PlayJob({ job, again }: { job: Job; again: () => void }) {
             {job.customer}: “{job.says}”
           </p>
           <Stars count={starsFor(state)} />
+          {!state.diagnosed && (
+            <button
+              type="button"
+              className="game-button quiet-button"
+              onClick={() => {
+                if (state.clues === 0) act({ type: "clue" });
+                setReadingClues(true);
+              }}
+            >
+              {state.clues === 0 ? "Get a clue" : `Clues ${state.clues}/${job.clues.length}`}
+            </button>
+          )}
           <button
             type="button"
             className="text-button sound"
@@ -252,6 +314,7 @@ function PlayJob({ job, again }: { job: Job; again: () => void }) {
           onClose={() => setCloseUp(null)}
         />
       )}
+      {readingClues && <Clues state={state} act={act} onClose={() => setReadingClues(false)} />}
       {diagnosing && <Diagnose act={act} onClose={() => setDiagnosing(false)} />}
     </Page>
   );

@@ -108,3 +108,6 @@ export const cleaningPower: Record<DirtKind, Partial<Record<ToolId, number>>> = 
   lint: { pick: 0.7, air: 0.3 },
   oxide: { swab: 0.7 },
 };
+
+/** A part's name in the middle of a sentence: "keyboard", "memory (RAM)", "SSD". */
+export const inWords = (part: PartId): string => parts[part].name.replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
