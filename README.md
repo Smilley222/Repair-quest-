@@ -8,7 +8,7 @@ The game simplifies how laptops look inside. It is not a repair manual. See [PRO
 
 ## Run it
 
-You need Node.js 22 or later.
+You need Node.js 22.12 or later.
 
 ```sh
 npm install
