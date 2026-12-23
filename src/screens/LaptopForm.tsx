@@ -175,7 +175,7 @@ function LaptopEditor({ laptop }: { laptop?: OwnedLaptop }) {
           <button type="submit" className="button">
             Save laptop
           </button>
-          <Link className="button plain" to={laptop ? `/laptops/${laptop.id}` : "/"}>
+          <Link className="button plain" to={laptop ? `/laptops/${laptop.id}` : "/laptops"}>
             Cancel
           </Link>
         </div>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+The app is now a game.
+
+- Eight jobs with a terminal, a workbench and close-up cleaning.
+- Nineteen real Linux commands, with pipes into grep, head and tail.
+- Mistakes that cost stars and explain the safer way.
+- XP, five ranks, earnings and a notebook.
+- The laptop records moved to "My laptops".
+
 ## 0.1.0
 
 Milestone 1, Foundation.

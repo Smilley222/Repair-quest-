@@ -11,12 +11,13 @@ async function expectAccessible(page: Page) {
 }
 
 test("every screen is accessible and fits in both themes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/laptops");
   await expect(page.getByRole("listitem")).toHaveCount(3);
   for (const next of ["light", "dark"]) {
+    await page.goto("/#/laptops");
     await page.getByRole("button", { name: `Use ${next} theme` }).click();
     for (const [path, title] of [
-      ["/", "Your laptops"],
+      ["/laptops", "Your laptops"],
       ["/laptops/device-001", "Device 001"],
       ["/laptops/device-002", "Device 002"],
       ["/laptops/new", "Add a laptop"],
@@ -32,7 +33,7 @@ test("every screen is accessible and fits in both themes", async ({ page }) => {
 });
 
 test("a laptop can be added, edited, reloaded and removed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/laptops");
   await page.getByRole("link", { name: "Add a laptop" }).click();
   await expect(heading(page, "Add a laptop")).toBeFocused();
 
@@ -107,7 +108,7 @@ for (const failure of ["missing", "blocked"]) {
           throw new DOMException("Blocked", "SecurityError");
         };
     }, failure);
-    await page.goto("/");
+    await page.goto("/#/laptops");
     await expect(heading(page, "Saved laptops could not be opened")).toBeVisible();
   });
 }
@@ -116,8 +117,8 @@ test("the app opens offline after the first visit", async ({ page, context }) =>
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await expect(heading(page, "Your laptops")).toBeVisible();
+  await expect(heading(page, "Repair Quest")).toBeVisible();
   await context.setOffline(true);
   await page.reload();
-  await expect(heading(page, "Your laptops")).toBeVisible();
+  await expect(heading(page, "Repair Quest")).toBeVisible();
 });
