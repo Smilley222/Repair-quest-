@@ -1,6 +1,6 @@
 import { runLine } from "./commands";
 import type { Job } from "./jobs";
-import { cleaningPower, parts, type PartId, type ToolId } from "./parts";
+import { cleaningPower, inWords, parts, type PartId, type ToolId } from "./parts";
 
 export const screwCount = 6;
 
@@ -28,6 +28,10 @@ export interface JobState {
   learned: string[];
   seen: PartId[];
   diagnosed: boolean;
+  /** How many of the job's clues have been read. */
+  clues: number;
+  /** The player asked for the answer. Costs one star. */
+  gaveUp: boolean;
   lines: Line[];
   mistakes: Mistake[];
   note: { tone: "info" | "good" | "bad"; text: string } | null;
@@ -44,6 +48,8 @@ export type Action =
   | { type: "panel" }
   | { type: "battery" }
   | { type: "diagnose"; part: PartId }
+  | { type: "clue" }
+  | { type: "give-up" }
   | { type: "see"; part: PartId }
   | { type: "mistake"; mistake: Mistake }
   | { type: "cleaned"; part: PartId }
@@ -69,6 +75,8 @@ export const startJob = (job: Job): JobState => ({
   learned: [],
   seen: [],
   diagnosed: false,
+  clues: 0,
+  gaveUp: false,
   lines: bootLines(job),
   mistakes: [],
   note: null,
@@ -79,7 +87,7 @@ export const dirtyParts = (state: JobState): PartId[] =>
   (Object.keys(state.job.dirty) as PartId[]).filter((part) => !state.clean.includes(part));
 export const isDirty = (state: JobState, part: PartId): boolean => dirtyParts(state).includes(part);
 export const closedUp = (state: JobState): boolean => !state.open && state.screws.every(Boolean);
-export const starsFor = (state: JobState): number => Math.max(1, 3 - state.mistakes.length);
+export const starsFor = (state: JobState): number => Math.max(1, 3 - state.mistakes.length - (state.gaveUp ? 1 : 0));
 export const missingChecks = (state: JobState) => state.job.needs.filter((need) => !state.ran.includes(need.command));
 export const missingProof = (state: JobState) => state.job.verify.filter((need) => !state.verified.includes(need.command));
 export const readyToHandBack = (state: JobState): boolean =>
@@ -251,9 +259,18 @@ export function reduce(state: JobState, action: Action): JobState {
       if (action.part === state.job.culprit) return { ...good(state, `Good call. ${state.job.because}`), diagnosed: true };
       return err(state, {
         id: `diagnosis-${action.part}`,
-        text: `Not the ${parts[action.part].name.toLowerCase()}. Read the clues in the terminal again.`,
+        text: `Not the ${inWords(action.part)}. Read the clues in the terminal again.`,
       });
     }
+    case "clue":
+      return { ...state, clues: Math.min(state.job.clues.length, state.clues + 1) };
+    case "give-up":
+      if (state.diagnosed) return state;
+      return {
+        ...info(state, `It was the ${inWords(state.job.culprit)}. ${state.job.because}`),
+        diagnosed: true,
+        gaveUp: true,
+      };
     case "see":
       return { ...state, seen: add(state.seen, action.part) };
     case "mistake":
@@ -293,7 +310,7 @@ export function nextStep(state: JobState): Coaching {
 
   if (dirty.length > 0 || job.swollenBattery) {
     const check = missingChecks(state)[0];
-    if (check) {
+    if (check && !state.gaveUp) {
       return state.on
         ? { text: check.purpose, command: usage[check.command] ?? check.command, where: "terminal" }
         : bench("Turn it back on and look for clues first");
@@ -306,7 +323,7 @@ export function nextStep(state: JobState): Coaching {
     }
     const outside = dirty.filter((part) => !parts[part].inside);
     if (outside[0] && !state.open) {
-      return state.flipped ? bench("Flip it back over") : bench(`Tap the ${parts[outside[0]].name.toLowerCase()} and clean it`);
+      return state.flipped ? bench("Flip it back over") : bench(`Tap the ${inWords(outside[0])} and clean it`);
     }
     if (!state.strap) return bench("Clip on the wrist strap");
     if (!state.open) {
@@ -315,7 +332,7 @@ export function nextStep(state: JobState): Coaching {
     }
     if (state.batteryConnected) return bench("Unplug the battery connector");
     const inside = dirty.find((part) => parts[part].inside);
-    if (inside) return bench(`Tap the ${parts[inside].name.toLowerCase()} and clean it`);
+    if (inside) return bench(`Tap the ${inWords(inside)} and clean it`);
     return bench("Close it up, then clean the outside");
   }
   if (!state.on) {

@@ -35,7 +35,7 @@ function followCoach(start: JobState): JobState {
     else if (/panel/.test(text)) action = { type: "panel" };
     else if (/battery connector/.test(text)) action = { type: "battery" };
     else if (/^Tap the/.test(text)) {
-      const part = partIds.find((id) => text.includes(parts[id].name.toLowerCase()))!;
+      const part = partIds.find((id) => text.toLowerCase().includes(parts[id].name.toLowerCase()))!;
       const tool = toolIds.find((id) => useTool(state, part, id, true).result === "cleans");
       expect(tool, `a tool that cleans the ${part}`).toBeDefined();
       action = { type: "cleaned", part };
@@ -70,6 +70,33 @@ describe("jobs", () => {
     expect(play(job("hot"), { type: "diagnose", part: "fan" }).diagnosed).toBe(false);
     const wrong = play(job("hot"), type("sensors"), { type: "diagnose", part: "ssd" }, { type: "diagnose", part: "ssd" });
     expect(starsFor(wrong)).toBe(2);
+  });
+});
+
+describe("clues", () => {
+  it.each(jobs.map((j) => [j.id, j] as const))("%s has five clues that never name the part", (_id, target) => {
+    expect(new Set(target.clues).size).toBe(5);
+    const name = new RegExp(`\\b${parts[target.culprit].name.split(" (")[0]}\\b`, "i");
+    for (const clue of target.clues) expect(clue).not.toMatch(name);
+  });
+
+  it("are free and stop at five", () => {
+    const state = play(job("hot"), ...Array.from({ length: 9 }, (): Action => ({ type: "clue" })));
+    expect(state.clues).toBe(5);
+    expect(starsFor(state)).toBe(3);
+  });
+
+  it.each(jobs.map((j) => [j.id, j] as const))("%s can be finished after giving up, for one star less", (_id, target) => {
+    const told = reduce(startJob(target), { type: "give-up" });
+    expect(told.note?.text).toContain(target.because);
+    const end = followCoach(told);
+    expect(end.outcome).toBe(target.swollenBattery ? "refused" : "fixed");
+    expect(starsFor(end)).toBe(2);
+  });
+
+  it("giving up after the right answer costs nothing", () => {
+    const state = play(job("hot"), type("sensors"), { type: "diagnose", part: "fan" }, { type: "give-up" });
+    expect(starsFor(state)).toBe(3);
   });
 });
 

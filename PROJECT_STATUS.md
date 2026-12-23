@@ -1,6 +1,6 @@
 # Project status
 
-**Stage:** Playable game, version 0.2.0, awaiting feedback.
+**Stage:** Playable game, version 0.3.0, awaiting feedback.
 
 **Next action:** Play it, then choose what to add.
 
