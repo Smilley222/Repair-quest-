@@ -31,7 +31,7 @@ function RemoveLaptop({ laptop }: { laptop: OwnedLaptop }) {
   const remove = async () => {
     try {
       await removeLaptop(laptop.id);
-      navigate("/");
+      navigate("/laptops");
     } catch {
       setStep("failed");
     }

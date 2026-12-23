@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { useLayoutEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router";
 
 type Theme = "dark" | "light";
 const themeKey = "repair-quest-theme";
@@ -20,6 +20,13 @@ export function Layout() {
   const [theme, setTheme] = useState(readTheme);
   const next = theme === "dark" ? "light" : "dark";
 
+  // The game has one fixed look; the record pages follow the chosen theme.
+  const { pathname } = useLocation();
+  const inGame = pathname === "/" || pathname === "/notebook" || pathname.startsWith("/job/");
+  useLayoutEffect(() => {
+    document.body.classList.toggle("game", inGame);
+  }, [inGame]);
+
   const switchTheme = () => {
     document.documentElement.dataset.theme = next;
     try {
@@ -33,12 +40,12 @@ export function Layout() {
   return (
     <>
       <header className="site-head">
-        <p className="brand">Repair Quest</p>
         <nav aria-label="Main">
           <NavLink to="/" end>
-            Laptops
+            Shop
           </NavLink>
-          <NavLink to="/safety">Safety</NavLink>
+          <NavLink to="/notebook">Notebook</NavLink>
+          <NavLink to="/laptops">My laptops</NavLink>
         </nav>
       </header>
       <main>

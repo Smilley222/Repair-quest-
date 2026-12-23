@@ -3,9 +3,9 @@ import { Page } from "../ui/Page";
 
 export const NotFound = () => (
   <Page title="Page not found">
-    <p>This page or laptop does not exist. It may have been removed.</p>
+    <p>This page does not exist. It may have been removed.</p>
     <p>
-      <Link to="/">Go to your laptops</Link>
+      <Link to="/">Go to the shop</Link>
     </p>
   </Page>
 );

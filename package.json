@@ -1,13 +1,14 @@
 {
   "name": "repair-quest",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "check:content": "vitest run tests/content.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && npm run check:content && vite build",
+    "build:page": "npm run typecheck && npm run check:content && vite build --mode page",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test"

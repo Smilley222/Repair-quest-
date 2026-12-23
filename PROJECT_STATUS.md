@@ -1,23 +1,22 @@
 # Project status
 
-**Stage:** Milestone 1 built and awaiting review. Milestone 2 has not been approved.
+**Stage:** Playable game, version 0.2.0, awaiting feedback.
 
-**Next action:** Review Milestone 1, then approve or change Milestone 2.
+**Next action:** Play it, then choose what to add.
 
-## Milestones
+## Direction change (23 December 2026)
 
-- [x] 1. Foundation: schema, device registry, design system
-- [ ] 2. Laptop blueprints: components, diagrams, explorer
-- [ ] 3. Mission engine: safety gates, quizzes, Level 1 and 2 missions
-- [ ] 4. Gamification: XP, levels, achievements, review
-- [ ] 5. Maintenance records: log, photos, report, backup
-- [ ] 6. Testing and polish: Level 3 to 5 content where sources allow
+The owner relaxed the accuracy requirement and asked for a game: clean laptops, inspect parts and learn terminal commands. The game replaces the original six-milestone plan. Commands stay real, but laptop insides are simplified.
+
+## Ideas for later
+
+- More jobs and commands.
+- A free-play bench with random faults.
+- Tool upgrades to buy with earnings.
 
 ## Approved decisions (23 December 2026)
 
-- Private repository, static app, no accounts and no server.
-- The T420 fan is not removed. It is taught on screen only.
-- The Dell and Acer get exterior missions only until their exact models are known. Internal practice uses a labelled generic laptop.
+- Static app, no accounts and no server.
 - All illustrations are drawn for this app.
 - Deployment needs separate approval.
 
@@ -25,18 +24,12 @@
 
 React, React DOM, React Router, Zod and Dexie. For development: Vite with its React plugin, vite-plugin-pwa, TypeScript, React types, Vitest, Playwright and axe.
 
-## Information needed
-
-- The exact Dell Latitude model.
-- The exact Acer Nitro 5 model.
-- Whether the T420 has integrated or discrete graphics.
-- The T420 manual from section 1130 onwards, especially fan section 1170 (p. 101).
-
 ## Known issues
 
 - `npm audit` reports moderate advisories in `glob`, used by vite-plugin-pwa during builds. The shipped packages have none.
-- There is no backup yet, so clearing browser data removes saved laptops. Backup is in Milestone 5.
-- Tested in Chromium only.
+- There is no backup, so clearing browser data removes the records in "My laptops".
+- Leaving a job loses its progress. Finished jobs are saved.
+- Tested in Chromium only, not on a real phone.
 
 ## Research sources
 
